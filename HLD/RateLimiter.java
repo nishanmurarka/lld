@@ -1,5 +1,6 @@
 package HLD;
 
+import java.util.HashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -37,7 +38,17 @@ public class RateLimiter {
 
 class Ratelimiter_Bucket {
     private int capacity;
-    private int tokens;
+    class Pair {
+        int tokens;
+        long lastRefillTimestamp;
+
+        public Pair(int tokens, long lastRefillTimestamp) {
+            this.tokens = tokens;
+            this.lastRefillTimestamp = lastRefillTimestamp;
+        }
+    }
+    // private int tokens;
+    HashMap<String, Pair> userTokens;
     private final int refillRate;
     private ScheduledExecutorService executor;
 
@@ -45,19 +56,32 @@ class Ratelimiter_Bucket {
         this.capacity = capacity;
         this.refillRate = refillRate;
         this.executor = Executors.newSingleThreadScheduledExecutor();
-        executor.scheduleAtFixedRate(this::refill, 0, 1, TimeUnit.SECONDS);
+        // executor.scheduleAtFixedRate(this::refill, 0, 1, TimeUnit.SECONDS);
+        userTokens = new HashMap<>();
     }
 
-    private synchronized void refill() {
-        tokens = Math.min(tokens + refillRate, capacity);
-    }
+    // private synchronized void refill() {
+    //     tokens = Math.min(tokens + refillRate, capacity);
+    // }
 
     public synchronized boolean allowRequest(String userId) {
         // Implement the logic to check if the request is allowed based on the token
         // bucket algorithm
-        if (tokens <= 0)
+        Pair pair = userTokens.get(userId);
+        if (pair == null) {
+            pair = new Pair(capacity, System.currentTimeMillis());
+            userTokens.put(userId, pair);
+        }
+
+        int tokens = pair.tokens;
+        tokens+= (refillRate * (System.currentTimeMillis() - pair.lastRefillTimestamp) / 1000);
+        tokens = Math.min(tokens, capacity);
+        if (tokens <= 0) {
             return false;
+        }
         tokens--;
+        pair.tokens = tokens;
+        pair.lastRefillTimestamp = System.currentTimeMillis();
         return true;
     }
 

@@ -10,7 +10,7 @@ public class NotificationService {
     private Broker broker;
     public NotificationService(NotificationRepository notificationRepository) {
         this.notificationRepository = notificationRepository;
-        broker = Broker.getInstance(notificationRepository);
+        broker = new Broker(notificationRepository);
     }
 
     public void addUserToTopic(User user, String topicId) {

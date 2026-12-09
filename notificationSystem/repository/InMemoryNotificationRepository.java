@@ -11,11 +11,9 @@ import notificationSystem.core.User;
 import notificationSystem.enums.ChannelType;
 
 public class InMemoryNotificationRepository implements NotificationRepository {
-    Map<String, Set<ChannelType>> userChannelPreferences;
     Map<String, Set<User>> topicSubscribers;
 
     public InMemoryNotificationRepository() {
-        userChannelPreferences = new ConcurrentHashMap<>();
         topicSubscribers = new ConcurrentHashMap<>();
     }
 

@@ -18,8 +18,8 @@ public class Broker {
     private final ExecutorService executorService;
     private final NotificationChannelFactory notificationChannelFactory;
     private volatile boolean running = true;
-    
-    private Broker(NotificationRepository notificationRepository) {
+    public Broker(NotificationRepository notificationRepository) {
+        
         this.notificationRepository = notificationRepository;
         this.notificationChannelFactory = new NotificationChannelFactory();
         this.taskQueue = new LinkedBlockingQueue<>();
@@ -34,9 +34,7 @@ public class Broker {
         }));
     }
 
-    public static Broker getInstance(NotificationRepository notificationRepository) {
-        return new Broker(notificationRepository);
-    }
+    
 
     public void dispatch(Topic topic, Content message) {
         NotificationTask task = new NotificationTask(topic, message);
